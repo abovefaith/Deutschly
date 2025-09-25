@@ -1,0 +1,134 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Hi, Jerel</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- <ion-toolbar>
+    <ion-searchbar placeholder="Search now..."></ion-searchbar>
+    <ion-button fill="clear" slot="end">
+      <ion-icon slot="icon-only" name="filter-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar> -->
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Recent Teacher Comments -->
+  <ion-item-divider>
+    <ion-label>Recent Comments</ion-label>
+    <ion-button fill="clear" size="small" slot="end">View Comments</ion-button>
+  </ion-item-divider>
+  <ion-list>
+    <ion-item button detail="false">
+      <ion-label>
+        <h2>“Great progress on your project!”</h2>
+        <p>Design Basics · Mr. Smith · Sep 24</p>
+      </ion-label>
+    </ion-item>
+    <ion-item button detail="false">
+      <ion-label>
+        <h2>“Please review chapter 3 before next class.”</h2>
+        <p>UX Fundamentals · Ms. Johnson · Sep 23</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Next Class(es) -->
+  <ion-item-divider>
+    <ion-label>Next Class</ion-label>
+    <ion-button fill="clear" size="small" slot="end">View Schedule</ion-button>
+  </ion-item-divider>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>UI Design Workshop</ion-card-title>
+      <ion-card-subtitle>Tomorrow · 10:00 AM</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      Instructor: Mr. Smith
+      <ion-button expand="block" fill="outline" size="small"
+        >Join Session</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+
+<!-- Active Courses -->
+<ion-item-divider>
+  <ion-label>Active Courses</ion-label>
+  <ion-button fill="clear" size="small" slot="end">See All</ion-button>
+</ion-item-divider>
+
+<swiper-container
+  slides-per-view="1.2"
+  space-between="12"
+  free-mode="true"
+  class="course-swiper"
+>
+  <swiper-slide>
+    <ion-card class="course-card">
+      <ion-img
+        src="assets/images/ui-design.webp"
+        alt="UI Design Course"
+        class="course-image"
+      ></ion-img>
+      <ion-card-header>
+        <ion-card-title>UI Design</ion-card-title>
+        <ion-card-subtitle>Progress: 60%</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="course-description">
+          Learn the fundamentals of modern UI design, focusing on layout, color, and typography.
+        </p>
+        <ion-progress-bar value="0.6"></ion-progress-bar>
+      </ion-card-content>
+    </ion-card>
+  </swiper-slide>
+
+  <swiper-slide>
+    <ion-card class="course-card">
+      <ion-img
+        src="assets/images/ux-fundamentals.webp"
+        alt="UX Fundamentals Course"
+        class="course-image"
+      ></ion-img>
+      <ion-card-header>
+        <ion-card-title>UX Fundamentals</ion-card-title>
+        <ion-card-subtitle>Progress: 30%</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="course-description">
+          Explore user-centered design principles and learn how to create intuitive user experiences.
+        </p>
+        <ion-progress-bar value="0.3"></ion-progress-bar>
+      </ion-card-content>
+    </ion-card>
+  </swiper-slide>
+
+  <swiper-slide>
+    <ion-card class="course-card">
+      <ion-img
+        src="assets/images/csharp-basics.webp"
+        alt="C# Basics Course"
+        class="course-image"
+      ></ion-img>
+      <ion-card-header>
+        <ion-card-title>
+          C# Basics for Beginners
+        </ion-card-title>
+        <ion-card-subtitle>Progress: 30%</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="course-description">
+          Start coding with C#! Master variables, loops, and functions with practical exercises.
+        </p>
+        <ion-progress-bar value="0.3"></ion-progress-bar>
+      </ion-card-content>
+    </ion-card>
+  </swiper-slide>
+</swiper-container>
+
+
+</ion-content>

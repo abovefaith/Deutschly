@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "Now";
+  src:
+    url("/assets/fonts/now/Now-Regular.woff2") format("woff2"),
+    url("/assets/fonts/now/Now-Regular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Now";
+  src:
+    url("/assets/fonts/now/Now-Bold.woff2") format("woff2"),
+    url("/assets/fonts/now/Now-Bold.woff") format("woff");
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Prestige";
+  src:
+    url("/assets/fonts/prestige/PrestigeSignatureScript.woff2") format("woff2"),
+    url("/assets/fonts/prestige/PrestigeSignatureScript.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Brittany";
+  src:
+    url("/assets/fonts/brittany/BrittanySignature.woff2") format("woff2"),
+    url("/assets/fonts/brittany/BrittanySignature.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}

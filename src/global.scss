@@ -1,3 +1,40 @@
+@use './theme/variables.scss' as *;
+@use './theme/fonts.scss' as *;
+
+/* Prevent ugly word breaks and enforce clean truncation globally */
+// ion-card-title,
+// ion-card-subtitle,
+// ion-label h1,
+// ion-label h2,
+// ion-label h3,
+// ion-label p {
+//   white-space: nowrap;
+//   overflow: hidden;
+//   text-overflow: ellipsis;
+// }
+
+
+/* Respect device safe areas globally */
+/* Push toolbars below the status bar / notch */
+ion-header,
+ion-toolbar {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Ensure scrollable content never hides behind the home bar */
+ion-content {
+  --padding-bottom: env(safe-area-inset-bottom);
+  --scroll-padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* If you use ion-footer or tab bars, keep them above the home indicator */
+ion-footer,
+ion-tab-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+
+
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
