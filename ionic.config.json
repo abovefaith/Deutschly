@@ -1,0 +1,7 @@
+{
+  "name": "Deutschly",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
