@@ -7,7 +7,6 @@ import {
   IonButtons,
   IonButton,
   IonIcon,
-  IonSearchbar,
   IonCard,
   IonCardHeader,
   IonCardTitle,
@@ -17,9 +16,6 @@ import {
   IonItem,
   IonItemDivider,
   IonList,
-  IonGrid,
-  IonRow,
-  IonCol,
   IonProgressBar,
 } from '@ionic/angular/standalone';
 
@@ -37,7 +33,6 @@ import {
     IonButtons,
     IonButton,
     IonIcon,
-    IonSearchbar,
     IonCard,
     IonCardHeader,
     IonCardTitle,
@@ -47,12 +42,20 @@ import {
     IonItem,
     IonItemDivider,
     IonList,
-    IonGrid,
-    IonRow,
-    IonCol,
     IonProgressBar,
   ],
 })
 export class LandingPage {
   constructor() {}
+
+  ngAfterViewInit() {
+  const swiper = document.querySelector('swiper-container') as any;
+  if (swiper) {
+    setTimeout(() => {
+      swiper.swiper.slideTo(1, 400); // scroll slightly
+      swiper.swiper.slideTo(0, 400); // return
+    }, 500);
+  }
+}
+
 }
