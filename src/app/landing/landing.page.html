@@ -54,82 +54,157 @@
       >
     </ion-card-content>
   </ion-card>
+  <!-- <ion-button fill="clear" size="small" slot="end">See All</ion-button> -->
 
-<!-- Active Courses -->
-<ion-item-divider>
-  <ion-label>Active Courses</ion-label>
-  <ion-button fill="clear" size="small" slot="end">See All</ion-button>
-</ion-item-divider>
+  <!-- Active Courses -->
+  <ion-item-divider>
+    <ion-label>Active Courses</ion-label>
+  </ion-item-divider>
 
-<swiper-container
-  slides-per-view="1.2"
-  space-between="12"
-  free-mode="true"
-  pagination="true"
-  class="course-swiper"
->
-  <swiper-slide>
-    <ion-card class="course-card">
-      <ion-img
-        src="assets/images/ui-design.webp"
-        alt="UI Design Course"
-        class="course-image"
-      ></ion-img>
-      <ion-card-header>
-        <ion-card-title>UI Design</ion-card-title>
-        <ion-card-subtitle>Progress: 60%</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <p class="course-description">
-          Learn the fundamentals of modern UI design, focusing on layout, color, and typography.
-        </p>
-        <ion-progress-bar value="0.6"></ion-progress-bar>
-      </ion-card-content>
-    </ion-card>
-  </swiper-slide>
+  <swiper-container
+    slides-per-view="1.2"
+    space-between="12"
+    free-mode="true"
+    pagination="true"
+    class="course-swiper"
+  >
+    <!-- German A1 -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-a1.webp"
+          alt="German A1 Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>German A1</ion-card-title>
+          <ion-card-subtitle>Progress: 45%</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Start learning basic German vocabulary, grammar, and essential
+            phrases for daily use.
+          </p>
+          <ion-progress-bar value="0.45"></ion-progress-bar>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
 
-  <swiper-slide>
-    <ion-card class="course-card">
-      <ion-img
-        src="assets/images/ux-fundamentals.webp"
-        alt="UX Fundamentals Course"
-        class="course-image"
-      ></ion-img>
-      <ion-card-header>
-        <ion-card-title>UX Fundamentals</ion-card-title>
-        <ion-card-subtitle>Progress: 30%</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <p class="course-description">
-          Explore user-centered design principles and learn how to create intuitive user experiences.
-        </p>
-        <ion-progress-bar value="0.3"></ion-progress-bar>
-      </ion-card-content>
-    </ion-card>
-  </swiper-slide>
+    <!-- German Grammar -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-grammar.webp"
+          alt="German Grammar Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>German Grammar Essentials</ion-card-title>
+          <ion-card-subtitle>Progress: 25%</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Dive into sentence structure, noun genders, verb conjugations, and
+            more with real examples.
+          </p>
+          <ion-progress-bar value="0.25"></ion-progress-bar>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
 
-  <swiper-slide>
-    <ion-card class="course-card">
-      <ion-img
-        src="assets/images/csharp-basics.webp"
-        alt="C# Basics Course"
-        class="course-image"
-      ></ion-img>
-      <ion-card-header>
-        <ion-card-title>
-          C# Basics for Beginners
-        </ion-card-title>
-        <ion-card-subtitle>Progress: 30%</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <p class="course-description">
-          Start coding with C#! Master variables, loops, and functions with practical exercises.
-        </p>
-        <ion-progress-bar value="0.3"></ion-progress-bar>
-      </ion-card-content>
-    </ion-card>
-  </swiper-slide>
-</swiper-container>
+    <!-- German Conversation -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-conversation.webp"
+          alt="German Conversation Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>Conversational German</ion-card-title>
+          <ion-card-subtitle>Progress: 60%</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Practice speaking German in everyday scenarios like shopping,
+            travel, and greetings.
+          </p>
+          <ion-progress-bar value="0.6"></ion-progress-bar>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
+  </swiper-container>
 
+  <!-- Available Courses -->
+  <ion-item-divider>
+    <ion-label>Available Courses</ion-label>
+  </ion-item-divider>
 
+  <swiper-container
+    slides-per-view="1.2"
+    space-between="12"
+    free-mode="true"
+    pagination="true"
+    class="course-swiper"
+  >
+    <!-- German A2 -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-a2.webp"
+          alt="German A2 Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>German A2</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Build on your foundation with more complex grammar, longer
+            sentences, and new vocabulary.
+          </p>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
+
+    <!-- Business German -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-business.webp"
+          alt="Business German Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>Business German</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Learn professional vocabulary and communication skills for
+            German-speaking work environments.
+          </p>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
+
+    <!-- German Culture -->
+    <swiper-slide>
+      <ion-card class="course-card">
+        <ion-img
+          src="assets/images/german-culture.webp"
+          alt="German Culture Course"
+          class="course-image"
+        ></ion-img>
+        <ion-card-header>
+          <ion-card-title>German Culture & Etiquette</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="course-description">
+            Understand German customs, traditions, and social norms to enhance
+            your cultural fluency.
+          </p>
+        </ion-card-content>
+      </ion-card>
+    </swiper-slide>
+  </swiper-container>
 </ion-content>
