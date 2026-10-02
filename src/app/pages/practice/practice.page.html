@@ -1,0 +1,111 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Practice</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page">
+    @if (courses().length === 0 && !loading()) {
+      <div class="empty">
+        <p class="big">🃏</p>
+        <h2>No flashcards yet</h2>
+        <p>Enroll in a course and its vocabulary will appear here for practice.</p>
+        <ion-button routerLink="/tabs/courses">Browse courses</ion-button>
+      </div>
+    } @else {
+      <div class="controls">
+        <ion-select
+          label="Deck"
+          labelPlacement="start"
+          interface="popover"
+          [value]="courseId()"
+          (ionChange)="selectCourse($any($event).detail.value)"
+        >
+          <ion-select-option [value]="null">All my courses</ion-select-option>
+          @for (c of courses(); track c.id) {
+            <ion-select-option [value]="c.id">{{ c.title }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-button fill="clear" size="small" (click)="reverse.set(!reverse()); flipped.set(false)">
+          {{ reverse() ? 'EN → DE' : 'DE → EN' }}
+        </ion-button>
+      </div>
+
+      @if (loading()) {
+        <div class="loading"><ion-spinner></ion-spinner></div>
+      } @else if (finished()) {
+        <div class="summary">
+          <p class="big">{{ again().length === 0 ? '🏆' : '💪' }}</p>
+          <h2>{{ again().length === 0 ? 'Perfekt!' : 'Gut gemacht!' }}</h2>
+          <p>You knew {{ known() }} of {{ deck().length }} words.</p>
+          @if (again().length > 0) {
+            <ion-button expand="block" (click)="newDeck(again())">
+              <ion-icon slot="start" name="refresh"></ion-icon>
+              Practice {{ again().length }} tricky {{ again().length === 1 ? 'word' : 'words' }} again
+            </ion-button>
+          }
+          <ion-button expand="block" fill="outline" (click)="newDeck()">
+            <ion-icon slot="start" name="shuffle"></ion-icon> New deck
+          </ion-button>
+        </div>
+      } @else if (card(); as c) {
+        <div class="counter">
+          <span>{{ index() + 1 }} / {{ deck().length }}</span>
+          <span>✓ {{ known() }} · ↻ {{ again().length }}</span>
+        </div>
+        <ion-progress-bar [value]="progress()"></ion-progress-bar>
+
+        <div
+          class="card"
+          [class.flipped]="flipped()"
+          (click)="flip()"
+          (keydown.enter)="flip()"
+          (keydown.space)="flip(); $event.preventDefault()"
+          tabindex="0"
+          role="button"
+          aria-label="Flip card"
+        >
+          <div class="face front">
+            @if (!reverse()) {
+              <strong lang="de">{{ c.german }}</strong>
+              <ion-button fill="clear" (click)="speak(c.german, $event)" aria-label="Listen">
+                <ion-icon slot="icon-only" name="volume-high-outline"></ion-icon>
+              </ion-button>
+            } @else {
+              <strong>{{ c.english }}</strong>
+            }
+            <small>Tap to reveal</small>
+          </div>
+          <div class="face back">
+            @if (!reverse()) {
+              <strong>{{ c.english }}</strong>
+            } @else {
+              <strong lang="de">{{ c.german }}</strong>
+              <ion-button fill="clear" (click)="speak(c.german, $event)" aria-label="Listen">
+                <ion-icon slot="icon-only" name="volume-high-outline"></ion-icon>
+              </ion-button>
+            }
+            @if (c.example) {
+              <em lang="de">{{ c.example }}</em>
+            }
+            <small>{{ c.courseTitle }} · {{ c.lessonTitle }}</small>
+          </div>
+        </div>
+
+        <div class="answers">
+          <ion-button color="medium" fill="outline" (click)="answer(false)" [disabled]="!flipped()">
+            <ion-icon slot="start" name="close"></ion-icon> Nochmal
+          </ion-button>
+          <ion-button (click)="answer(true)" [disabled]="!flipped()">
+            <ion-icon slot="start" name="checkmark"></ion-icon> Gewusst!
+          </ion-button>
+        </div>
+      } @else {
+        <div class="empty">
+          <p>No vocabulary in this deck yet.</p>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

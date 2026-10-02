@@ -1,0 +1,239 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/profile"></ion-back-button></ion-buttons>
+    <ion-title>Admin</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="tab()" (ionChange)="tab.set($any($event).detail.value)">
+      <ion-segment-button value="overview"><ion-label>Overview</ion-label></ion-segment-button>
+      <ion-segment-button value="courses"><ion-label>Courses</ion-label></ion-segment-button>
+      <ion-segment-button value="users"><ion-label>Users</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page">
+    @switch (tab()) {
+      @case ('overview') {
+        @if (stats(); as s) {
+          <div class="kpis">
+            <div class="kpi"><strong>{{ s.totals.students }}</strong><span>Students</span></div>
+            <div class="kpi"><strong>{{ s.totals.activeLearners7d }}</strong><span>Active (7 days)</span></div>
+            <div class="kpi"><strong>{{ s.totals.enrollments }}</strong><span>Enrollments</span></div>
+            <div class="kpi"><strong>{{ s.totals.completions }}</strong><span>Course completions</span></div>
+            <div class="kpi"><strong>{{ s.totals.lessonsCompleted }}</strong><span>Lessons completed</span></div>
+            <div class="kpi"><strong>{{ s.totals.quizAttempts }}</strong><span>Quiz attempts</span></div>
+            <div class="kpi"><strong>{{ s.totals.publishedCourses }}/{{ s.totals.courses }}</strong><span>Published courses</span></div>
+            <div class="kpi"><strong>{{ s.totals.lessons }}</strong><span>Lessons</span></div>
+          </div>
+
+          <ion-card>
+            <ion-card-content>
+              <h2>Most popular courses</h2>
+              @for (c of s.popularCourses; track c.id) {
+                <div class="bar-row">
+                  <span class="name">{{ c.title }}</span>
+                  <div class="bar"><div [style.width.%]="(c.students / (s.popularCourses[0].students || 1)) * 100"></div></div>
+                  <span class="count">{{ c.students }}</span>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-content>
+              <h2>Newest learners</h2>
+              <ion-list lines="none">
+                @for (u of s.recentUsers; track u.id) {
+                  <ion-item>
+                    <ion-label>
+                      <h3>{{ u.name }}</h3>
+                      <p>{{ u.email }} · {{ u.level }}</p>
+                    </ion-label>
+                    <ion-note slot="end">{{ u.createdAt | date: 'mediumDate' }}</ion-note>
+                  </ion-item>
+                }
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        }
+      }
+
+      @case ('courses') {
+        <ion-list lines="full" class="courses">
+          @for (c of courses(); track c.id) {
+            <ion-item>
+              <img slot="start" [src]="c.image" alt="" class="thumb" />
+              <ion-label class="ion-text-wrap">
+                <h3>{{ c.title }} @if (!c.isPublished) { <ion-badge color="medium">Draft</ion-badge> }</h3>
+                <p>{{ c.level }} · {{ c.category }} · {{ c.lessonCount }} lessons · {{ c.studentCount }} students</p>
+                <div class="actions">
+                  <ion-button size="small" fill="clear" (click)="openLessons(c)">
+                    <ion-icon slot="start" name="layers-outline"></ion-icon> Lessons
+                  </ion-button>
+                  <ion-button size="small" fill="clear" [routerLink]="['/courses', c.slug]">
+                    <ion-icon slot="start" name="eye-outline"></ion-icon> View
+                  </ion-button>
+                  <ion-button size="small" fill="clear" color="danger" (click)="deleteCourse(c)">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon> Delete
+                  </ion-button>
+                </div>
+              </ion-label>
+              <ion-toggle
+                slot="end"
+                [checked]="c.isPublished"
+                (ionChange)="togglePublished(c, $any($event).detail.checked)"
+                aria-label="Published"
+              ></ion-toggle>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      @case ('users') {
+        <ion-list lines="full">
+          @for (u of users(); track u.id) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ u.name }} @if (u.role === 'admin') { <ion-badge>admin</ion-badge> }</h3>
+                <p>{{ u.email }}</p>
+                <p>{{ u.level }} · {{ u.xp }} XP · {{ u.enrollments }} courses · {{ u.lessonsCompleted }} lessons</p>
+              </ion-label>
+              <ion-note slot="end">{{ u.createdAt | date: 'mediumDate' }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  </div>
+
+  @if (tab() === 'courses') {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button (click)="openNewCourse()" aria-label="New course"><ion-icon name="add"></ion-icon></ion-fab-button>
+    </ion-fab>
+  }
+
+  <!-- New course -->
+  <ion-modal [isOpen]="courseModalOpen()" (didDismiss)="courseModalOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start"><ion-button (click)="courseModalOpen.set(false)">Cancel</ion-button></ion-buttons>
+          <ion-title>New course</ion-title>
+          <ion-buttons slot="end">
+            <ion-button strong (click)="saveCourse()" [disabled]="saving()">Create</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="form">
+          <ion-input label="Title" labelPlacement="floating" fill="outline" [(ngModel)]="courseDraft.title"></ion-input>
+          <ion-textarea label="Description" labelPlacement="floating" fill="outline" [autoGrow]="true" [(ngModel)]="courseDraft.description"></ion-textarea>
+          <ion-select label="Level" labelPlacement="floating" fill="outline" interface="popover" [(ngModel)]="courseDraft.level">
+            @for (l of levels; track l) {
+              <ion-select-option [value]="l">{{ l }}</ion-select-option>
+            }
+          </ion-select>
+          <ion-input label="Category (e.g. Grammar)" labelPlacement="floating" fill="outline" [(ngModel)]="courseDraft.category"></ion-input>
+          <ion-input label="Instructor" labelPlacement="floating" fill="outline" [(ngModel)]="courseDraft.instructor"></ion-input>
+          <p class="label">Cover image</p>
+          <div class="images">
+            @for (img of images; track img) {
+              <button type="button" [class.selected]="courseDraft.image === img" (click)="courseDraft.image = img">
+                <img [src]="img" alt="" />
+              </button>
+            }
+          </div>
+          <ion-item lines="none">
+            <ion-toggle [(ngModel)]="courseDraft.isPublished">Publish immediately</ion-toggle>
+          </ion-item>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Lessons -->
+  <ion-modal [isOpen]="lessonCourse() !== null" (didDismiss)="lessonCourse.set(null)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start"><ion-button (click)="lessonCourse.set(null)">Close</ion-button></ion-buttons>
+          <ion-title>{{ lessonCourse()?.title }}</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <h2>Lessons</h2>
+        <ion-list lines="full">
+          @for (l of lessonCourse()?.lessons; track l.id) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ l.position }}. {{ l.title }}</h3>
+                <p>{{ l.durationMinutes }} min · {{ l.xpReward }} XP · {{ l.questionCount }} questions</p>
+              </ion-label>
+              <ion-button slot="end" fill="clear" color="danger" (click)="deleteLesson(l.id)" aria-label="Delete lesson">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          } @empty {
+            <ion-item><ion-label>No lessons yet.</ion-label></ion-item>
+          }
+        </ion-list>
+
+        <h2>Add a lesson</h2>
+        <div class="form">
+          <ion-input label="Title" labelPlacement="floating" fill="outline" [(ngModel)]="lessonDraft.title"></ion-input>
+          <ion-input label="Summary" labelPlacement="floating" fill="outline" [(ngModel)]="lessonDraft.summary"></ion-input>
+          <ion-textarea
+            label="Content (Markdown: ## headings, - lists, **bold**, | tables |)"
+            labelPlacement="floating"
+            fill="outline"
+            [rows]="8"
+            [(ngModel)]="lessonDraft.content"
+          ></ion-textarea>
+          <ion-input
+            label="Video URL (optional, YouTube/Vimeo embed)"
+            labelPlacement="floating"
+            fill="outline"
+            [(ngModel)]="lessonDraft.videoUrl"
+          ></ion-input>
+          <div class="two">
+            <ion-input type="number" label="Minutes" labelPlacement="floating" fill="outline" [(ngModel)]="lessonDraft.durationMinutes"></ion-input>
+            <ion-input type="number" label="XP reward" labelPlacement="floating" fill="outline" [(ngModel)]="lessonDraft.xpReward"></ion-input>
+          </div>
+          <ion-textarea
+            label="Vocabulary – one per line: german = english = example"
+            labelPlacement="floating"
+            fill="outline"
+            [rows]="4"
+            placeholder="der Hund = the dog = Der Hund bellt."
+            [(ngModel)]="lessonDraft.vocabulary"
+          ></ion-textarea>
+
+          <div class="questions-head">
+            <p class="label">Quiz questions ({{ lessonDraft.questions.length }})</p>
+            <ion-button size="small" fill="outline" (click)="addQuestion()">
+              <ion-icon slot="start" name="add-circle-outline"></ion-icon> Add question
+            </ion-button>
+          </div>
+          @for (q of lessonDraft.questions; track $index; let qi = $index) {
+            <div class="question">
+              <ion-input [label]="'Question ' + (qi + 1)" labelPlacement="floating" fill="outline" [(ngModel)]="q.prompt"></ion-input>
+              @for (o of q.options; track $index; let oi = $index) {
+                <div class="option">
+                  <input type="radio" [name]="'answer-' + qi" [checked]="q.answerIndex === oi" (change)="q.answerIndex = oi" [attr.aria-label]="'Option ' + (oi + 1) + ' is correct'" />
+                  <ion-input [placeholder]="'Option ' + (oi + 1)" fill="outline" [(ngModel)]="q.options[oi]"></ion-input>
+                </div>
+              }
+              <ion-input label="Explanation" labelPlacement="floating" fill="outline" [(ngModel)]="q.explanation"></ion-input>
+              <ion-button size="small" fill="clear" color="danger" (click)="removeQuestion(qi)">Remove question</ion-button>
+            </div>
+          }
+          <p class="hint">Select the radio button next to the correct answer. Empty options are ignored.</p>
+
+          <ion-button expand="block" (click)="saveLesson()" [disabled]="saving() || !lessonDraft.title">Add lesson</ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

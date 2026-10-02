@@ -1,0 +1,168 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="lesson() ? '/courses/' + lesson()!.course.slug : '/tabs/courses'"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ lesson()?.course?.title }}</ion-title>
+  </ion-toolbar>
+  @if (lesson(); as l) {
+    <ion-progress-bar [value]="l.position / l.totalLessons"></ion-progress-bar>
+    <ion-toolbar>
+      <ion-segment [value]="section()" (ionChange)="section.set($any($event).detail.value)">
+        <ion-segment-button value="learn"><ion-label>Lesson</ion-label></ion-segment-button>
+        <ion-segment-button value="words" [disabled]="l.vocabulary.length === 0">
+          <ion-label>Words ({{ l.vocabulary.length }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="quiz">
+          <ion-label>{{ l.questions.length ? 'Quiz' : 'Finish' }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+  }
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (lesson(); as l) {
+    <div class="page">
+      <p class="eyebrow">
+        Lesson {{ l.position }} of {{ l.totalLessons }} ·
+        <ion-icon name="time-outline"></ion-icon> {{ l.durationMinutes }} min · {{ l.xpReward }} XP
+        @if (l.completed) { · <span class="done">✓ Completed</span> }
+      </p>
+      <h1>{{ l.title }}</h1>
+
+      @switch (section()) {
+        @case ('learn') {
+          @if (videoUrl(); as url) {
+            <div class="video">
+              <iframe [src]="url" title="Lesson video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          }
+          <article class="content" [innerHTML]="l.content | markdown"></article>
+          <ion-button expand="block" (click)="section.set(l.vocabulary.length ? 'words' : 'quiz')">
+            {{ l.vocabulary.length ? 'Review the vocabulary' : 'Continue' }}
+            <ion-icon slot="end" name="arrow-forward"></ion-icon>
+          </ion-button>
+        }
+
+        @case ('words') {
+          <p class="hint">Tap 🔊 to hear the native pronunciation.</p>
+          <div class="vocab">
+            @for (v of l.vocabulary; track v.id) {
+              <div class="word">
+                <div class="word-text">
+                  <strong lang="de">{{ v.german }}</strong>
+                  <span>{{ v.english }}</span>
+                  @if (v.example) {
+                    <em lang="de">{{ v.example }}</em>
+                  }
+                </div>
+                <ion-button fill="clear" (click)="speak(v.example ?? v.german)" [attr.aria-label]="'Listen to ' + v.german">
+                  <ion-icon slot="icon-only" name="volume-high-outline"></ion-icon>
+                </ion-button>
+              </div>
+            }
+          </div>
+          <ion-button expand="block" (click)="section.set('quiz')">
+            {{ l.questions.length ? 'Take the quiz' : 'Finish lesson' }}
+            <ion-icon slot="end" name="arrow-forward"></ion-icon>
+          </ion-button>
+        }
+
+        @case ('quiz') {
+          @if (l.questions.length === 0) {
+            <div class="finish">
+              @if (l.completed) {
+                <p>✅ You've completed this lesson.</p>
+              } @else {
+                <p>Done reading? Mark the lesson as complete to earn {{ l.xpReward }} XP.</p>
+                <ion-button (click)="markComplete()" [disabled]="submitting()">Mark as complete</ion-button>
+              }
+            </div>
+          } @else {
+            @if (result(); as r) {
+              <div class="score" [class.passed]="r.passed">
+                <ion-icon [name]="r.passed ? 'trophy' : 'refresh'"></ion-icon>
+                <div>
+                  <h2>{{ r.passed ? 'Sehr gut!' : 'Almost there!' }} {{ r.score }}/{{ r.total }} ({{ r.percent }}%)</h2>
+                  <p>
+                    @if (r.passed && r.xpEarned > 0) {
+                      You earned {{ r.xpEarned }} XP.
+                    } @else if (r.passed) {
+                      Lesson already completed – nice revision!
+                    } @else {
+                      You need {{ r.passMark }}% to pass. Review the explanations and try again.
+                    }
+                  </p>
+                </div>
+              </div>
+            } @else if (l.bestScore !== null) {
+              <p class="hint">Your best score: {{ l.bestScore }}%. You can retake the quiz anytime.</p>
+            }
+
+            @for (q of l.questions; track q.id; let qi = $index) {
+              <fieldset class="question">
+                <legend>{{ qi + 1 }}. {{ q.prompt }}</legend>
+                @for (option of q.options; track $index; let oi = $index) {
+                  <button
+                    type="button"
+                    class="option {{ optionState(qi, oi) }}"
+                    [disabled]="!!result()"
+                    [attr.aria-pressed]="answers()[qi] === oi"
+                    (click)="select(qi, oi)"
+                  >
+                    <span>{{ option }}</span>
+                    @if (optionState(qi, oi) === 'correct') {
+                      <ion-icon name="checkmark-circle"></ion-icon>
+                    } @else if (optionState(qi, oi) === 'wrong') {
+                      <ion-icon name="close-circle"></ion-icon>
+                    }
+                  </button>
+                }
+                @if (result()?.results?.[qi]; as qr) {
+                  <p class="explanation" [class.ok]="qr.correct">{{ qr.explanation }}</p>
+                }
+              </fieldset>
+            }
+
+            @if (!result()) {
+              <ion-button expand="block" (click)="submitQuiz()" [disabled]="!answeredAll() || submitting()">
+                @if (submitting()) { <ion-spinner name="dots"></ion-spinner> } @else { Check answers }
+              </ion-button>
+            } @else if (!result()!.passed) {
+              <ion-button expand="block" (click)="resetQuiz()">Try again</ion-button>
+            }
+          }
+
+          @if (l.completed) {
+            <div class="nav">
+              @if (l.next; as next) {
+                <ion-button expand="block" (click)="goTo(next.id)">
+                  Next: {{ next.title }}
+                  <ion-icon slot="end" name="arrow-forward"></ion-icon>
+                </ion-button>
+              }
+              <ion-button expand="block" fill="outline" (click)="backToCourse()">Back to course</ion-button>
+            </div>
+          }
+        }
+      }
+
+      <div class="pager">
+        @if (l.previous; as prev) {
+          <ion-button fill="clear" size="small" (click)="goTo(prev.id)">
+            <ion-icon slot="start" name="arrow-back"></ion-icon> Previous
+          </ion-button>
+        }
+        <span></span>
+        @if (l.next; as next) {
+          <ion-button fill="clear" size="small" (click)="goTo(next.id)">
+            Next <ion-icon slot="end" name="arrow-forward"></ion-icon>
+          </ion-button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>

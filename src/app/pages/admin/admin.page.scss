@@ -1,0 +1,33 @@
+.page { max-width: 900px; margin: 0 auto; padding-bottom: 80px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kpi { padding: 14px; border-radius: 14px; background: rgba(var(--ion-color-primary-rgb), 0.1); display: flex; flex-direction: column;
+  strong { font-size: 1.5rem; font-weight: 800; }
+  span { font-size: 0.78rem; color: var(--ion-color-medium); }
+}
+ion-card { margin: 16px 0 0; border-radius: 16px;
+  h2 { font-size: 1rem; font-weight: 700; margin: 0 0 10px; color: var(--ion-text-color); }
+}
+.bar-row { display: grid; grid-template-columns: 1fr 1.2fr 32px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.85rem;
+  .bar { height: 10px; border-radius: 6px; background: rgba(var(--ion-color-medium-rgb), 0.15); overflow: hidden; }
+  .bar div { height: 100%; background: var(--ion-color-primary); border-radius: 6px; }
+  .count { text-align: right; font-weight: 700; }
+}
+.thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+.courses h3 ion-badge { vertical-align: middle; margin-left: 4px; }
+.actions { display: flex; flex-wrap: wrap; margin-left: -10px; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.label { margin: 4px 0 0; font-weight: 600; font-size: 0.9rem; }
+.hint { font-size: 0.8rem; color: var(--ion-color-medium); margin: 0; }
+.images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  button { padding: 0; border: 3px solid transparent; border-radius: 12px; overflow: hidden; background: none; cursor: pointer; }
+  button.selected { border-color: var(--ion-color-primary); }
+  img { width: 100%; height: 64px; object-fit: cover; display: block; }
+}
+.questions-head { display: flex; justify-content: space-between; align-items: center; }
+.question { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; border: 1px dashed rgba(var(--ion-color-medium-rgb), 0.5); }
+.option { display: flex; align-items: center; gap: 8px;
+  input[type='radio'] { width: 20px; height: 20px; accent-color: var(--ion-color-primary); }
+  ion-input { flex: 1; }
+}
+h2 { font-size: 1.05rem; font-weight: 700; }

@@ -1,0 +1,147 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>
+      <span class="greeting">{{ greeting() }},</span>
+      {{ firstName() }}! 👋
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/notifications" aria-label="Notifications">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        @if (notifications.unread() > 0) {
+          <ion-badge color="danger" class="bell-badge">{{ notifications.unread() }}</ion-badge>
+        }
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page">
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat streak">
+        <ion-icon name="flame"></ion-icon>
+        <strong>
+          @if (stats(); as s) { {{ s.streak }} } @else { <ion-skeleton-text animated></ion-skeleton-text> }
+        </strong>
+        <span>day streak</span>
+      </div>
+      <div class="stat xp">
+        <ion-icon name="star"></ion-icon>
+        <strong>
+          @if (stats(); as s) { {{ s.xp }} } @else { <ion-skeleton-text animated></ion-skeleton-text> }
+        </strong>
+        <span>total XP</span>
+      </div>
+      <div class="stat lessons">
+        <ion-icon name="ribbon-outline"></ion-icon>
+        <strong>
+          @if (stats(); as s) { {{ s.lessonsCompleted }} } @else { <ion-skeleton-text animated></ion-skeleton-text> }
+        </strong>
+        <span>lessons</span>
+      </div>
+    </section>
+
+    <!-- Daily goal + weekly activity -->
+    <ion-card class="goal-card">
+      <ion-card-content>
+        <div class="goal-head">
+          <div>
+            <h2>Today's goal</h2>
+            <p>{{ todayXp() }} / {{ session.user()?.dailyGoal }} XP</p>
+          </div>
+          @if (goalProgress() >= 1) {
+            <span class="done">Geschafft! 🎉</span>
+          }
+        </div>
+        <ion-progress-bar [value]="goalProgress()"></ion-progress-bar>
+        @if (stats(); as s) {
+          <app-weekly-chart [data]="s.weeklyActivity"></app-weekly-chart>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Continue learning -->
+    <div class="section-head">
+      <h2>Continue learning</h2>
+      <a routerLink="/tabs/courses">All courses</a>
+    </div>
+
+    @if (loading()) {
+      <ion-skeleton-text animated class="skeleton-card"></ion-skeleton-text>
+    } @else if (inProgress().length === 0) {
+      <ion-card class="empty">
+        <ion-card-content>
+          <p>You're not taking any courses yet.</p>
+          <ion-button routerLink="/tabs/courses" size="small">Find a course</ion-button>
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      @for (c of inProgress(); track c.id) {
+        <ion-card class="continue" button [routerLink]="c.nextLesson ? ['/lessons', c.nextLesson.id] : ['/courses', c.slug]">
+          <div class="row">
+          <img [src]="c.image" [alt]="c.title" />
+          <ion-card-content>
+            <small>{{ c.level }} · {{ c.progress?.completedLessons }}/{{ c.progress?.totalLessons }} lessons</small>
+            <h3>{{ c.title }}</h3>
+            @if (c.nextLesson) {
+              <p class="next">Next: {{ c.nextLesson.title }}</p>
+            }
+            <ion-progress-bar [value]="(c.progress?.percent ?? 0) / 100"></ion-progress-bar>
+          </ion-card-content>
+          <ion-icon name="arrow-forward" class="go"></ion-icon>
+          </div>
+        </ion-card>
+      }
+    }
+
+    <!-- Word of the day -->
+    @if (word(); as w) {
+      <ion-card class="word-card">
+        <ion-card-content>
+          <div class="word-head">
+            <small>Wort des Tages</small>
+            <ion-button fill="clear" size="small" (click)="speak(w.german)" aria-label="Listen">
+              <ion-icon slot="icon-only" name="volume-high-outline"></ion-icon>
+            </ion-button>
+          </div>
+          <h2>{{ w.german }}</h2>
+          <p class="translation">{{ w.english }}</p>
+          @if (w.example) {
+            <p class="example">„{{ w.example }}"</p>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- Recommended -->
+    @if (recommended().length > 0) {
+      <div class="section-head">
+        <h2>Recommended for you</h2>
+      </div>
+      <swiper-container slides-per-view="1.25" space-between="12" free-mode="true" class="course-swiper"
+        breakpoints='{"640": {"slidesPerView": 2.3}}'>
+        @for (c of recommended(); track c.id) {
+          <swiper-slide>
+            <app-course-card [course]="c" [compact]="true"></app-course-card>
+          </swiper-slide>
+        }
+      </swiper-container>
+    }
+
+    <ion-card class="leaderboard-cta" button routerLink="/leaderboard">
+      <ion-card-content class="row">
+        <ion-icon name="trophy-outline"></ion-icon>
+        <div>
+          <h3>Leaderboard</h3>
+          <p>See how you rank against other learners</p>
+        </div>
+        <ion-icon name="arrow-forward"></ion-icon>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

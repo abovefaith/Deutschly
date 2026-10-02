@@ -1,23 +1,31 @@
 {
-  "name": "Deutschly",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "name": "deutschly",
+  "version": "1.0.0",
+  "description": "Deutschly – a full-stack German learning platform (Ionic/Angular + Node.js/Express)",
+  "author": "Faith Kawira",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
-    "ng": "ng",
+    "postinstall": "npm --prefix server install",
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm --prefix server run dev\" \"ng serve --open\"",
     "start": "ng serve",
     "build": "ng build",
+    "serve:prod": "ng build && npm --prefix server start",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test && ng test --watch=false --browsers=ChromeHeadless",
+    "test:api": "npm --prefix server test",
+    "test:web": "ng test --watch=false --browsers=ChromeHeadless",
+    "lint": "ng lint",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "lint": "ng lint"
+    "ng": "ng"
   },
-  "private": true,
   "dependencies": {
     "@angular/animations": "^20.0.0",
     "@angular/common": "^20.0.0",
     "@angular/compiler": "^20.0.0",
     "@angular/core": "^20.0.0",
-    "@angular/fire": "^20.0.1",
     "@angular/forms": "^20.0.0",
     "@angular/platform-browser": "^20.0.0",
     "@angular/platform-browser-dynamic": "^20.0.0",
@@ -32,8 +40,6 @@
     "@capacitor/push-notifications": "^7.0.3",
     "@capacitor/status-bar": "7.0.3",
     "@ionic/angular": "^8.7.5",
-    "@ionic/storage-angular": "^4.0.0",
-    "firebase": "^11.10.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
     "swiper": "^12.0.2",
@@ -55,6 +61,7 @@
     "@types/jasmine": "~5.1.0",
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^10.0.5",
     "eslint": "^9.16.0",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-jsdoc": "^48.2.1",
@@ -67,6 +74,5 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.8.0"
-  },
-  "description": "An Ionic project"
+  }
 }

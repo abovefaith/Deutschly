@@ -1,0 +1,126 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/courses"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ course()?.title }}</ion-title>
+    @if (course()?.enrolled) {
+      <ion-buttons slot="end">
+        <ion-button (click)="openMenu()" aria-label="Course options">
+          <ion-icon slot="icon-only" name="ellipsis-horizontal"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (course(); as c) {
+    <div class="hero" [style.background-image]="'url(' + c.image + ')'">
+      <div class="shade"></div>
+    </div>
+
+    <div class="page ion-padding">
+      <div class="chips">
+        <ion-chip color="primary"><ion-label>{{ c.level }}</ion-label></ion-chip>
+        <ion-chip color="medium" outline><ion-label>{{ c.category }}</ion-label></ion-chip>
+      </div>
+      <h1>{{ c.title }}</h1>
+      <p class="description">{{ c.description }}</p>
+
+      <div class="facts">
+        <span><ion-icon name="person-outline"></ion-icon>{{ c.instructor }}</span>
+        <span><ion-icon name="time-outline"></ion-icon>{{ c.durationMinutes }} min</span>
+        <span><ion-icon name="people-outline"></ion-icon>{{ c.studentCount }} learners</span>
+        @if (c.rating) {
+          <span><ion-icon name="star" class="gold"></ion-icon>{{ c.rating }} ({{ c.reviewCount }})</span>
+        }
+      </div>
+
+      @if (c.enrolled && c.progress; as p) {
+        <div class="progress-box">
+          <div class="row">
+            <strong>{{ isComplete() ? 'Course completed 🎓' : 'Your progress' }}</strong>
+            <span>{{ p.completedLessons }}/{{ p.totalLessons }} · {{ p.percent }}%</span>
+          </div>
+          <ion-progress-bar [value]="p.percent / 100"></ion-progress-bar>
+          <ion-button expand="block" (click)="start()">
+            {{ isComplete() ? 'Review lessons' : p.completedLessons === 0 ? 'Start first lesson' : 'Continue: ' + nextLesson()?.title }}
+          </ion-button>
+        </div>
+      } @else {
+        <ion-button expand="block" class="enroll" (click)="enroll()" [disabled]="busy()">
+          @if (busy()) { <ion-spinner name="dots"></ion-spinner> } @else { Enroll for free }
+        </ion-button>
+      }
+
+      <h2>Lessons</h2>
+      <ion-list lines="full" class="lessons">
+        @for (l of c.lessons; track l.id) {
+          <ion-item [routerLink]="['/lessons', l.id]" [detail]="true">
+            <ion-icon
+              slot="start"
+              [name]="l.completed ? 'checkmark-circle' : 'ellipse-outline'"
+              [color]="l.completed ? 'success' : 'medium'"
+            ></ion-icon>
+            <ion-label>
+              <h3>{{ l.position }}. {{ l.title }}</h3>
+              <p>{{ l.summary }}</p>
+              <p class="lesson-meta">
+                {{ l.durationMinutes }} min · {{ l.xpReward }} XP
+                @if (l.questionCount) { · {{ l.questionCount }}-question quiz }
+                @if (l.bestScore !== null) { · best {{ l.bestScore }}% }
+              </p>
+            </ion-label>
+          </ion-item>
+        } @empty {
+          <ion-item><ion-label>No lessons yet – check back soon.</ion-label></ion-item>
+        }
+      </ion-list>
+
+      <h2>Reviews</h2>
+      @if (c.enrolled) {
+        <div class="review-form">
+          <p>{{ myReview() ? 'Update your review' : 'How do you like this course?' }}</p>
+          <div class="star-input" role="radiogroup" aria-label="Rating">
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <button type="button" (click)="myRating.set(i)" [attr.aria-label]="i + ' stars'" [attr.aria-checked]="myRating() === i" role="radio">
+                <ion-icon [name]="i <= myRating() ? 'star' : 'star-outline'"></ion-icon>
+              </button>
+            }
+          </div>
+          <ion-textarea
+            fill="outline"
+            placeholder="Optional: tell other learners what you think"
+            [autoGrow]="true"
+            [maxlength]="1000"
+            [ngModel]="myComment()"
+            (ngModelChange)="myComment.set($event)"
+          ></ion-textarea>
+          <ion-button size="small" (click)="submitReview()" [disabled]="myRating() === 0">Save review</ion-button>
+        </div>
+      }
+
+      @for (r of reviews(); track r.id) {
+        <div class="review">
+          <div class="review-head">
+            <strong>{{ r.author }}</strong>
+            <span class="stars">
+              @for (filled of stars(r.rating); track $index) {
+                <ion-icon [name]="filled ? 'star' : 'star-outline'"></ion-icon>
+              }
+            </span>
+          </div>
+          @if (r.comment) {
+            <p>{{ r.comment }}</p>
+          }
+          <ion-note>{{ r.createdAt | date: 'mediumDate' }}</ion-note>
+        </div>
+      } @empty {
+        <p class="muted">No reviews yet.</p>
+      }
+    </div>
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>

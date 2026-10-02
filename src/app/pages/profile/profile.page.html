@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page">
+    @if (session.user(); as u) {
+      <section class="identity">
+        <div class="avatar">{{ initials() }}</div>
+        <div>
+          <h1>{{ u.name }}</h1>
+          <p>{{ u.email }}</p>
+          <p class="since">
+            {{ u.role === 'admin' ? 'Administrator' : 'Level ' + u.level }} · member since {{ u.createdAt | date: 'MMM y' }}
+          </p>
+        </div>
+      </section>
+
+      @if (stats(); as s) {
+        <section class="grid">
+          <div class="tile"><strong>{{ s.xp }}</strong><span>Total XP</span></div>
+          <div class="tile"><strong>🔥 {{ s.streak }}</strong><span>Current streak</span></div>
+          <div class="tile"><strong>{{ s.longestStreak }}</strong><span>Longest streak</span></div>
+          <div class="tile"><strong>{{ s.lessonsCompleted }}</strong><span>Lessons done</span></div>
+          <div class="tile"><strong>{{ s.wordsLearned }}</strong><span>Words learned</span></div>
+          <div class="tile"><strong>{{ s.averageQuizScore ?? '–' }}{{ s.averageQuizScore !== null ? '%' : '' }}</strong><span>Avg. quiz score</span></div>
+          <div class="tile"><strong>{{ s.coursesEnrolled }}</strong><span>Courses</span></div>
+          <div class="tile"><strong>{{ s.coursesCompleted }}</strong><span>Completed</span></div>
+          <div class="tile"><strong>{{ s.quizzesTaken }}</strong><span>Quizzes taken</span></div>
+        </section>
+
+        <ion-card>
+          <ion-card-content>
+            <h2>This week</h2>
+            <app-weekly-chart [data]="s.weeklyActivity"></app-weekly-chart>
+          </ion-card-content>
+        </ion-card>
+      }
+
+      <ion-list inset="true">
+        <ion-list-header><ion-label>Learning</ion-label></ion-list-header>
+        <ion-item>
+          <ion-icon slot="start" name="school-outline"></ion-icon>
+          <ion-select label="German level" interface="popover" [value]="u.level" (ionChange)="update({ level: $any($event).detail.value })">
+            @for (l of levels; track l) {
+              <ion-select-option [value]="l">{{ l }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-icon slot="start" name="speedometer-outline"></ion-icon>
+          <ion-select label="Daily goal" interface="popover" [value]="u.dailyGoal" (ionChange)="update({ dailyGoal: $any($event).detail.value })">
+            @for (g of goals; track g) {
+              <ion-select-option [value]="g">{{ g }} XP / day</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item button routerLink="/leaderboard">
+          <ion-icon slot="start" name="trophy-outline"></ion-icon>
+          <ion-label>Leaderboard</ion-label>
+        </ion-item>
+        <ion-item button routerLink="/notifications">
+          <ion-icon slot="start" name="notifications-outline"></ion-icon>
+          <ion-label>Notifications</ion-label>
+        </ion-item>
+      </ion-list>
+
+      @if (session.isAdmin()) {
+        <ion-list inset="true">
+          <ion-list-header><ion-label>Administration</ion-label></ion-list-header>
+          <ion-item button routerLink="/admin">
+            <ion-icon slot="start" name="settings-outline"></ion-icon>
+            <ion-label>Admin dashboard</ion-label>
+            <ion-note slot="end">Manage courses</ion-note>
+          </ion-item>
+        </ion-list>
+      }
+
+      <ion-list inset="true">
+        <ion-list-header><ion-label>Account</ion-label></ion-list-header>
+        <ion-item button (click)="editName()">
+          <ion-icon slot="start" name="create-outline"></ion-icon>
+          <ion-label>Edit name</ion-label>
+        </ion-item>
+        <ion-item button (click)="changePassword()">
+          <ion-icon slot="start" name="key-outline"></ion-icon>
+          <ion-label>Change password</ion-label>
+        </ion-item>
+        <ion-item button routerLink="/faq">
+          <ion-icon slot="start" name="help-circle-outline"></ion-icon>
+          <ion-label>Help & FAQ</ion-label>
+        </ion-item>
+        <ion-item button (click)="logout()" lines="none">
+          <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+          <ion-label color="danger">Sign out</ion-label>
+        </ion-item>
+      </ion-list>
+    }
+  </div>
+</ion-content>

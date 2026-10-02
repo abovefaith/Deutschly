@@ -1,0 +1,34 @@
+.hero { height: 200px; background-size: cover; background-position: center; position: relative; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--ion-background-color, #fff)); }
+.page { max-width: 760px; margin: -40px auto 0; position: relative; }
+.chips ion-chip { margin-left: 0; }
+h1 { font-size: 1.7rem; font-weight: 800; margin: 4px 0 8px; }
+h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 8px; }
+.description { color: var(--ion-color-medium); line-height: 1.5; margin: 0 0 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--ion-color-medium);
+  span { display: inline-flex; align-items: center; gap: 4px; }
+}
+.gold { color: var(--ion-color-warning); }
+.enroll { margin-top: 18px; }
+.progress-box { margin-top: 18px; padding: 14px; border-radius: 16px; background: rgba(var(--ion-color-primary-rgb), 0.1);
+  .row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px; }
+  ion-progress-bar { height: 8px; border-radius: 6px; margin-bottom: 8px; }
+}
+.lessons { border-radius: 14px; overflow: hidden;
+  h3 { font-weight: 600; }
+  .lesson-meta { font-size: 0.75rem; color: var(--ion-color-medium); }
+}
+.review-form { padding: 14px; border-radius: 14px; border: 1px dashed rgba(var(--ion-color-medium-rgb), 0.4); margin-bottom: 14px;
+  p { margin: 0 0 6px; font-weight: 600; }
+}
+.star-input { display: flex; gap: 2px; margin-bottom: 8px;
+  button { background: none; border: none; padding: 2px; font-size: 28px; color: var(--ion-color-warning); cursor: pointer; }
+}
+.review { padding: 12px 0; border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.2);
+  p { margin: 4px 0; line-height: 1.4; }
+  ion-note { font-size: 0.75rem; }
+}
+.review-head { display: flex; justify-content: space-between; align-items: center; }
+.stars { color: var(--ion-color-warning); font-size: 14px; }
+.muted { color: var(--ion-color-medium); }
+.loading { display: grid; place-items: center; height: 60%; }
